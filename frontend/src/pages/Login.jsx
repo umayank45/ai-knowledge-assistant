@@ -1,9 +1,9 @@
-
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 import AuthLayout from '../components/AuthLayout';
 import EyeIcon from '../components/EyeIcon';
+import { loginAccount } from '../lib/authApi';
 
 function Login() {
   const [email, setEmail] = useState('');
@@ -11,21 +11,31 @@ function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [emailTouched, setEmailTouched] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
 
-  const isEmailValid =
-    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  const navigate = useNavigate();
+  const location = useLocation();
+  const notice = location.state?.notice;
 
+  const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
   const isPasswordValid = password.length > 0;
-
   const isLoginValid = isEmailValid && isPasswordValid;
 
-  const handleLogin = (event) => {
+  const handleLogin = async (event) => {
     event.preventDefault();
+    if (!isLoginValid || isSubmitting) return;
 
-    if (!isLoginValid) return;
-
-    // Backend authentication will be integrated later.
-    console.log('Login form submitted');
+    setIsSubmitting(true);
+    setErrorMessage('');
+    try {
+      await loginAccount({ email: email.trim(), password, rememberMe });
+      navigate('/dashboard', { replace: true });
+    } catch (error) {
+      setErrorMessage(error.message);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -35,10 +45,12 @@ function Login() {
         <p>Sign in to access your knowledge assistant.</p>
       </div>
 
+      {notice && <p className="form-success" role="status">{notice}</p>}
+      {errorMessage && <p className="register-error" role="alert">{errorMessage}</p>}
+
       <form onSubmit={handleLogin} noValidate>
         <div className="form-group">
           <label htmlFor="email">Email address</label>
-
           <input
             id="email"
             type="email"
@@ -49,17 +61,13 @@ function Login() {
             autoComplete="email"
             required
           />
-
           {emailTouched && email.length > 0 && !isEmailValid && (
-            <p className="register-error">
-              Please enter a valid email address.
-            </p>
+            <p className="register-error">Please enter a valid email address.</p>
           )}
         </div>
 
         <div className="form-group">
           <label htmlFor="password">Password</label>
-
           <div className="password-wrapper">
             <input
               id="password"
@@ -70,15 +78,12 @@ function Login() {
               autoComplete="current-password"
               required
             />
-
             <button
               type="button"
               className="password-toggle"
-              aria-label={
-                showPassword ? 'Hide password' : 'Show password'
-              }
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
               aria-pressed={showPassword}
-              onClick={() => setShowPassword(!showPassword)}
+              onClick={() => setShowPassword((previous) => !previous)}
             >
               <EyeIcon visible={showPassword} />
             </button>
@@ -90,24 +95,19 @@ function Login() {
             <input
               type="checkbox"
               checked={rememberMe}
-              onChange={(event) =>
-                setRememberMe(event.target.checked)
-              }
+              onChange={(event) => setRememberMe(event.target.checked)}
             />
             Remember me
           </label>
-
-          <Link to="/forgot-password">
-            Forgot password?
-          </Link>
+          <Link to="/forgot-password">Forgot password?</Link>
         </div>
 
         <button
           type="submit"
           className="login-button"
-          disabled={!isLoginValid}
+          disabled={!isLoginValid || isSubmitting}
         >
-          Sign in
+          {isSubmitting ? 'Signing in…' : 'Sign in'}
         </button>
       </form>
 

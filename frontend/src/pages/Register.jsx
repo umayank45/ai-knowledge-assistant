@@ -1,26 +1,25 @@
-
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 import AuthLayout from '../components/AuthLayout';
 import EyeIcon from '../components/EyeIcon';
+import { registerAccount } from '../lib/authApi';
 
 function Register() {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-
   const [isPasswordFocused, setIsPasswordFocused] = useState(false);
-
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [emailTouched, setEmailTouched] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
 
-  const isEmailValid =
-    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  const navigate = useNavigate();
+  const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
 
   const passwordRules = [
     password.length >= 8,
@@ -29,39 +28,41 @@ function Register() {
     /[0-9]/.test(password),
     /[^A-Za-z0-9]/.test(password),
   ];
-
   const passwordScore = passwordRules.filter(Boolean).length;
-
-  const getPasswordStrength = () => {
-    if (!password) return '';
-    if (passwordScore <= 2) return 'Weak';
-    if (passwordScore <= 4) return 'Medium';
-    return 'Strong';
-  };
-
-  const passwordStrength = getPasswordStrength();
-
+  const passwordStrength = !password
+    ? ''
+    : passwordScore <= 2
+      ? 'Weak'
+      : passwordScore <= 4
+        ? 'Medium'
+        : 'Strong';
   const isPasswordStrong = passwordScore === 5;
+  const passwordsMatch = password.length > 0
+    && confirmPassword.length > 0
+    && password === confirmPassword;
+  const isRegisterValid = fullName.trim().length >= 2
+    && isEmailValid
+    && isPasswordStrong
+    && passwordsMatch
+    && acceptedTerms;
 
-  const passwordsMatch =
-    password.length > 0 &&
-    confirmPassword.length > 0 &&
-    password === confirmPassword;
-
-  const isRegisterValid =
-    fullName.trim().length >= 2 &&
-    isEmailValid &&
-    isPasswordStrong &&
-    passwordsMatch &&
-    acceptedTerms;
-
-  const handleRegister = (event) => {
+  const handleRegister = async (event) => {
     event.preventDefault();
+    if (!isRegisterValid || isSubmitting) return;
 
-    if (!isRegisterValid) return;
-
-    // Backend registration will be integrated later.
-    console.log('Registration form submitted');
+    setIsSubmitting(true);
+    setErrorMessage('');
+    try {
+      await registerAccount({ fullName: fullName.trim(), email: email.trim(), password });
+      navigate('/login', {
+        replace: true,
+        state: { notice: 'Your account was created. Sign in to continue.' },
+      });
+    } catch (error) {
+      setErrorMessage(error.message);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -71,11 +72,11 @@ function Register() {
         <p>Join us and organise your knowledge.</p>
       </div>
 
+      {errorMessage && <p className="register-error" role="alert">{errorMessage}</p>}
+
       <form onSubmit={handleRegister} noValidate>
-        {/* Full name */}
         <div className="form-group">
           <label htmlFor="fullName">Full name</label>
-
           <input
             id="fullName"
             type="text"
@@ -85,18 +86,13 @@ function Register() {
             autoComplete="name"
             required
           />
-
           {fullName.length > 0 && fullName.trim().length < 2 && (
-            <p className="register-error">
-              Please enter a valid full name.
-            </p>
+            <p className="register-error">Please enter a valid full name.</p>
           )}
         </div>
 
-        {/* Email */}
         <div className="form-group">
           <label htmlFor="registerEmail">Email address</label>
-
           <input
             id="registerEmail"
             type="email"
@@ -107,18 +103,13 @@ function Register() {
             autoComplete="email"
             required
           />
-
           {emailTouched && email.length > 0 && !isEmailValid && (
-            <p className="register-error">
-              Please enter a valid email address.
-            </p>
+            <p className="register-error">Please enter a valid email address.</p>
           )}
         </div>
 
-        {/* Password */}
         <div className="form-group">
           <label htmlFor="registerPassword">Password</label>
-
           <div className="password-wrapper">
             <input
               id="registerPassword"
@@ -131,16 +122,13 @@ function Register() {
               autoComplete="new-password"
               required
             />
-
             <button
               type="button"
               className="password-toggle"
-              aria-label={
-                showPassword ? 'Hide password' : 'Show password'
-              }
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
               aria-pressed={showPassword}
               onMouseDown={(event) => event.preventDefault()}
-              onClick={() => setShowPassword((prev) => !prev)}
+              onClick={() => setShowPassword((previous) => !previous)}
             >
               <EyeIcon visible={showPassword} />
             </button>
@@ -150,27 +138,20 @@ function Register() {
             <div className="password-strength" aria-live="polite">
               <div className="strength-header">
                 <span>Password strength</span>
-
-                <strong
-                  className={`strength-${passwordStrength.toLowerCase()}`}
-                >
+                <strong className={`strength-${passwordStrength.toLowerCase()}`}>
                   {passwordStrength}
                 </strong>
               </div>
-
               <div className="strength-bars">
                 {passwordRules.map((rule, index) => (
                   <span
                     key={index}
-                    className={
-                      index < passwordScore
-                        ? `strength-bar strength-${passwordStrength.toLowerCase()}`
-                        : 'strength-bar'
-                    }
+                    className={index < passwordScore
+                      ? `strength-bar strength-${passwordStrength.toLowerCase()}`
+                      : 'strength-bar'}
                   />
                 ))}
               </div>
-
               <p className="password-requirements">
                 Password must contain at least 8 characters,
                 one uppercase letter, one lowercase letter,
@@ -180,59 +161,42 @@ function Register() {
           )}
         </div>
 
-        {/* Confirm password */}
         <div className="form-group">
-          <label htmlFor="confirmPassword">
-            Confirm password
-          </label>
-
+          <label htmlFor="confirmPassword">Confirm password</label>
           <div className="password-wrapper">
             <input
               id="confirmPassword"
               type={showConfirmPassword ? 'text' : 'password'}
               placeholder="Confirm your password"
               value={confirmPassword}
-              onChange={(event) =>
-                setConfirmPassword(event.target.value)
-              }
+              onChange={(event) => setConfirmPassword(event.target.value)}
               autoComplete="new-password"
               required
             />
-
             <button
               type="button"
               className="password-toggle"
-              aria-label={
-                showConfirmPassword
-                  ? 'Hide confirm password'
-                  : 'Show confirm password'
-              }
+              aria-label={showConfirmPassword
+                ? 'Hide confirm password'
+                : 'Show confirm password'}
               aria-pressed={showConfirmPassword}
               onMouseDown={(event) => event.preventDefault()}
-              onClick={() =>
-                setShowConfirmPassword((prev) => !prev)
-              }
+              onClick={() => setShowConfirmPassword((previous) => !previous)}
             >
               <EyeIcon visible={showConfirmPassword} />
             </button>
           </div>
-
           {confirmPassword.length > 0 && !passwordsMatch && (
-            <p className="register-error">
-              Passwords do not match.
-            </p>
+            <p className="register-error">Passwords do not match.</p>
           )}
         </div>
 
-        {/* Terms */}
         <div className="login-options">
           <label className="remember-option terms-option">
             <input
               type="checkbox"
               checked={acceptedTerms}
-              onChange={(event) =>
-                setAcceptedTerms(event.target.checked)
-              }
+              onChange={(event) => setAcceptedTerms(event.target.checked)}
             />
             I agree to the terms and conditions.
           </label>
@@ -241,9 +205,9 @@ function Register() {
         <button
           type="submit"
           className="login-button"
-          disabled={!isRegisterValid}
+          disabled={!isRegisterValid || isSubmitting}
         >
-          Create account
+          {isSubmitting ? 'Creating account…' : 'Create account'}
         </button>
       </form>
 

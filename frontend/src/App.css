@@ -422,3 +422,15 @@
   font-size: 11px;
   line-height: 1.5;
 }
+
+.form-success {
+  margin: 0 0 18px;
+  color: #15803d;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.dashboard-welcome {
+  margin: 0 0 24px;
+  color: #29354b;
+}

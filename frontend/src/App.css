@@ -10,7 +10,12 @@
 /* Left branding section */
 
 .login-brand {
-  position: relative;
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100vh;
+  box-sizing: border-box;
+
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -110,14 +115,16 @@
   font-size: 13px;
 }
 
-/* Right login section */
+/* Right authentication section */
 
 .login-section {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   padding: 48px 30px;
   background: #ffffff;
+  min-width: 0;
 }
 
 .login-card {
@@ -196,6 +203,7 @@
   color: #3578f6;
   font-size: 13px;
   font-weight: 600;
+  cursor: pointer;
 }
 
 .login-options {
@@ -243,6 +251,7 @@
   font-size: 15px;
   font-weight: 600;
   transition: background 0.2s, transform 0.2s;
+  cursor: pointer;
 }
 
 .login-button:hover {
@@ -251,6 +260,17 @@
 
 .login-button:active {
   transform: scale(0.99);
+}
+
+.login-button:disabled {
+  background: #cbd5e1;
+  color: #64748b;
+  cursor: not-allowed;
+  opacity: 0.85;
+}
+
+.login-button:disabled:hover {
+  background: #cbd5e1;
 }
 
 .signup-prompt {
@@ -263,7 +283,10 @@
   font-size: 14px;
 }
 
+/* Shared privacy footer */
+
 .login-security {
+  width: 100%;
   margin-top: 55px;
   text-align: center;
   color: #9aa3b2;
@@ -292,7 +315,13 @@
   }
 
   .login-brand {
+    position: relative;
+    top: auto;
+    align-self: auto;
+    height: auto;
+    min-height: 350px;
     padding: 38px 28px;
+    overflow: visible;
   }
 
   .login-brand h1 {
@@ -325,5 +354,71 @@
   color: #dc2626;
   font-size: 13px;
   margin: 12px 0;
+  line-height: 1.5;
+}
+
+/* Compact password strength indicator */
+
+.password-strength {
+  margin-top: 10px;
+  width: 100%;
+}
+
+.strength-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: #68748a;
+}
+
+.strength-header strong {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.strength-weak {
+  color: #dc2626;
+}
+
+.strength-medium {
+  color: #d97706;
+}
+
+.strength-strong {
+  color: #16a34a;
+}
+
+.strength-bars {
+  display: flex;
+  gap: 5px;
+  width: 100%;
+}
+
+.strength-bar {
+  height: 5px;
+  flex: 1;
+  border-radius: 5px;
+  background: #e2e8f0;
+  transition: background 0.2s ease;
+}
+
+.strength-bar.strength-weak {
+  background: #dc2626;
+}
+
+.strength-bar.strength-medium {
+  background: #d97706;
+}
+
+.strength-bar.strength-strong {
+  background: #16a34a;
+}
+
+.password-requirements {
+  margin-top: 8px;
+  color: #8992a2;
+  font-size: 11px;
   line-height: 1.5;
 }

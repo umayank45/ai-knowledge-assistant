@@ -12,9 +12,14 @@ The current application routes are:
 | --- | --- |
 | `/login` | Sign in |
 | `/register` | Create an account |
-| `/dashboard` | Loads the signed-in user from the protected API |
+| `/dashboard` | Authenticated overview and quick actions |
+| `/documents` | Document API placeholder |
+| `/ai-chat` | AI chat API placeholder |
+| `/conversations` | Conversation API placeholder |
+| `/workspaces` | Workspace API placeholder |
+| `/settings` | Settings API placeholder |
 
-The dashboard is a minimal authenticated landing page. It is a placeholder for future knowledge-assistant features.
+The dashboard is an authenticated knowledge-management shell with overview cards, quick links, activity and getting-started empty states. Document, AI chat, conversation, workspace, and settings pages are explicit placeholders until their backend APIs exist.
 
 ## 2. API
 
@@ -179,7 +184,7 @@ The shared API helper in `frontend/src/lib/authApi.js` sends credentialed reques
 - After successful registration, the user is taken to Login with a success message.
 - Login disables the submit button while a request is running and shows server, validation, credential, and network errors.
 - Successful login routes to `/dashboard`.
-- The dashboard requests `GET /api/auth/me` to verify the cookie and load the user.
+- The shared dashboard layout requests `GET /api/auth/me` to verify the cookie and load the user for dashboard and placeholder routes.
 - Sign-out calls the logout endpoint and returns to Login after the cookie is cleared.
 - Existing password visibility and strength feedback remain in place.
 
@@ -223,7 +228,7 @@ The Vite production build and ESLint checks passed. Network failure handling is 
 | `backend/src/test/java/com/aika/knowledgeassistant/AuthIntegrationTest.java` | Auth integration tests |
 | `frontend/src/lib/authApi.js` | Credentialed API requests |
 | `frontend/src/pages/Login.jsx`, `frontend/src/pages/Register.jsx` | Form submission and user feedback |
-| `frontend/src/pages/Dashboard.jsx` | Authenticated landing page and sign-out |
+| `frontend/src/pages/Dashboard.jsx` | Authenticated dashboard home with a personalized greeting, unavailable metric states, quick actions, recent activity empty state, and getting-started links |
 | `docker-compose.yml` | Local PostgreSQL service |
 
 
@@ -302,17 +307,22 @@ Paths below are relative to the repository root. This inventory covers the curre
 
 | Full path | What it does |
 | --- | --- |
-| `frontend/index.html` | Vite HTML entry document; provides the root mount node and favicon link. |
+| `frontend/index.html` | Vite HTML entry document; provides the root mount node, favicon link, and AI Knowledge Assistant browser title. |
 | `frontend/src/main.jsx` | Mounts React, enables Strict Mode, wraps the application in BrowserRouter, and loads global CSS. |
-| `frontend/src/App.jsx` | Declares the login, registration, and dashboard routes plus fallback redirects. |
+| `frontend/src/App.jsx` | Declares login and registration routes, protected dashboard routes for all sidebar sections, and fallback redirects. |
 | `frontend/src/lib/authApi.js` | Sends credentialed fetch requests to auth endpoints, parses API errors, and handles network/backend failures. |
 | `frontend/src/pages/Login.jsx` | Login form, email/password validation, password visibility control, loading/error/success feedback, Remember me submission, and dashboard navigation. |
 | `frontend/src/pages/Register.jsx` | Registration form, name/email/password/confirmation/terms validation, password strength indicator, password visibility controls, loading/error feedback, and post-registration navigation. |
-| `frontend/src/pages/Dashboard.jsx` | Calls the protected current-user endpoint, shows the signed-in user, handles expired sessions, and sends logout requests. |
+| `frontend/src/pages/Dashboard.jsx` | Renders personalized overview, quick actions, recent activity empty state, and getting-started links without inventing backend data. |
+| `frontend/src/pages/DashboardPlaceholder.jsx` | Reusable explicit unavailable-state page for Documents, AI Chat, Conversations, Workspaces, and Settings. |
+| `frontend/src/components/dashboard/DashboardLayout.jsx` | Loads the authenticated user, guards all dashboard routes, manages responsive sidebar state, and preserves logout behavior. |
+| `frontend/src/components/dashboard/DashboardSidebar.jsx` | Renders brand, active route navigation, responsive collapse controls, authenticated user profile, and logout action. |
+| `frontend/src/components/dashboard/DashboardIcon.jsx` | Reusable inline SVG icon set for dashboard navigation and panels. |
+| `frontend/src/dashboard.css` | Dashboard-only visual styles for navigation, cards, empty states, feature placeholders, and responsive layouts. |
 | `frontend/src/components/AuthLayout.jsx` | Shared two-column auth layout, branding, page-specific copy/highlights, content area, and privacy footer. |
 | `frontend/src/components/EyeIcon.jsx` | Reusable SVG eye/eye-off icon used by password visibility buttons. |
 | `frontend/src/index.css` | Global typography, colors, box sizing, document/root sizing, and baseline link/button/input styles. |
-| `frontend/src/App.css` | Auth layout, branding, forms, buttons, responsive rules, validation and password-strength visuals, and dashboard/success-message styles. |
+| `frontend/src/App.css` | Auth layout, branding, forms, buttons, responsive rules, validation, password strength, and registration success styles. Dashboard styling is isolated in `frontend/src/dashboard.css`. |
 
 ### Frontend public and source assets
 
